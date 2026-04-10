@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>DineLink • User Experience Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Outfit -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Outfit', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+            accent: '#f43f5e'
+          },
+          boxShadow: {
+            'soft': '0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02)',
+            'card': '0 20px 35px -8px rgba(0,0,0,0.1), 0 5px 12px -4px rgba(0,0,0,0.05)',
+            'glow-orange': '0 0 20px rgba(249, 115, 22, 0.3)',
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    
+    /* Premium Glassmorphism Base */
+    .glass-premium {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .dark .glass-premium {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    /* Navigation Styles */
+    .nav-link {
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      border-radius: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 3px;
+      background: linear-gradient(135deg, #f97316, #f43f5e);
+      border-radius: 0 4px 4px 0;
+      transform: scaleY(0);
+      transition: transform 0.2s ease;
+    }
+    
+    .nav-link:hover::before {
+      transform: scaleY(1);
+    }
+    
+    .nav-link:hover {
+      background-color: rgba(249, 115, 22, 0.08);
+      transform: translateX(4px);
+    }
+    
+    .nav-link.active {
+      background: linear-gradient(135deg, #f97316, #f43f5e);
+      color: white;
+      box-shadow: 0 10px 20px -5px rgba(249, 115, 22, 0.4);
+    }
+    
+    .nav-link.active::before {
+      transform: scaleY(1);
+      background: white;
+    }
+    
+    /* Section Animations */
+    .section {
+      display: none;
+      animation: fadeSlideUp 0.5s ease-out forwards;
+    }
+    
+    .section.active {
+      display: block;
+    }
+    
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Food Card Premium */
+    .food-card {
+      transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    
+    .food-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 25px 35px -12px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Order Card & Status Card */
+    .order-card, .status-card {
+      transition: all 0.3s ease;
+    }
+    
+    .order-card:hover, .status-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 25px -12px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    
+    .dark ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    
+    /* Cart Badge */
+    .cart-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    /* Toast Animations */
+    .toast-message {
+      animation: slideInRight 0.3s ease-out, fadeOut 0.4s ease-out 2.8s forwards;
+    }
+    
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+    
+    /* Modal Premium */
+    .modal-premium {
+      animation: modalFloat 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+    }
+    
+    @keyframes modalFloat {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    
+    /* Category Filter Buttons */
+    .filter-btn {
+      transition: all 0.25s ease;
+    }
+    
+    .filter-btn.active {
+      background: linear-gradient(135deg, #f97316, #f43f5e);
+      color: white;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+    }
+    
+    /* Rating Stars */
+    .rating-star {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .rating-star:hover {
+      transform: scale(1.15);
+    }
+    
+    /* Status Timeline */
+    .status-timeline {
+      position: relative;
+    }
+    .status-timeline::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 40px;
+      bottom: 40px;
+      width: 2px;
+      background: linear-gradient(to bottom, #f97316, #f43f5e);
+      opacity: 0.3;
+    }
+    .status-step {
+      position: relative;
+      z-index: 1;
+    }
+    .status-step.active .step-icon {
+      background: linear-gradient(135deg, #f97316, #f43f5e);
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2);
+    }
+    .status-step.completed .step-icon {
+      background: #10b981;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-orange-50/30 via-white to-rose-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-orange-950/20 text-gray-800 dark:text-gray-100 antialiased overflow-hidden">
+
+<div class="flex h-screen">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="w-80 glass-premium shadow-2xl flex flex-col z-20">
+    <div class="px-6 py-7 border-b border-gray-200/50 dark:border-gray-800/50">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center shadow-lg shadow-orange-500/25">
+          <span class="text-white text-2xl font-black tracking-tighter">DL</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-display font-bold tracking-tight bg-gradient-to-r from-orange-600 to-rose-600 dark:from-orange-400 dark:to-rose-400 bg-clip-text text-transparent">DineLink</h1>
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-orange-600 dark:text-orange-400">USER PORTAL</p>
+        </div>
+      </div>
+    </div>
+    
+    <nav class="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto">
+      <button onclick="showSection('menu')" id="nav-menu" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold text-[15px] transition-all">
+        <i class="fas fa-utensils w-5 text-lg"></i>
+        <span>Menu</span>
+      </button>
+      <button onclick="showSection('order_status')" id="nav-order_status" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold text-[15px] transition-all">
+        <i class="fas fa-truck-fast w-5 text-lg"></i>
+        <span>Order Status</span>
+      </button>
+      <button onclick="showSection('wallet')" id="nav-wallet" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold text-[15px] transition-all">
+        <i class="fas fa-wallet w-5 text-lg"></i>
+        <span>My Wallet</span>
+      </button>
+      <button onclick="showSection('order_history')" id="nav-order_history" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold text-[15px] transition-all">
+        <i class="fas fa-clock-rotate-left w-5 text-lg"></i>
+        <span>Order History</span>
+      </button>
+    </nav>
+    
+    <div class="p-5 border-t border-gray-200/50 dark:border-gray-800/50 bg-white/30 dark:bg-black/20 backdrop-blur-sm">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/60 dark:to-orange-800/60 flex items-center justify-center text-orange-600 dark:text-orange-300 text-xl shadow-inner">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="overflow-hidden">
+          <p class="font-bold text-sm truncate">{{ request.user.username }}</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ request.user.email }}</p>
+        </div>
+      </div>
+      <a href="{% url 'logout' %}" class="flex items-center justify-center gap-2 w-full py-3.5 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-900/50 rounded-2xl font-medium transition-all duration-200">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Secure Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="h-16 glass-premium border-b border-gray-200/40 dark:border-gray-800/40 px-6 flex items-center justify-between shadow-sm z-10">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-orange-500/10 flex items-center justify-center">
+          <i class="fas fa-pizza-slice text-orange-500 text-lg"></i>
+        </div>
+        <h1 id="pageTitle" class="text-2xl font-display font-bold tracking-tight bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">Menu</h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 bg-white/50 dark:bg-gray-800/30 px-4 py-2 rounded-full backdrop-blur-sm">
+          <i class="far fa-calendar-alt text-orange-500"></i>
+          <span id="liveDate" class="font-medium"></span>
+        </div>
+        <!-- Cart Button -->
+        <div class="relative">
+          <button onclick="showCartModal()" class="focus:outline-none p-2 rounded-xl hover:bg-orange-50 dark:hover:bg-orange-950/30 transition">
+            <i class="fas fa-shopping-cart text-2xl text-gray-700 dark:text-gray-300 hover:text-orange-500 transition"></i>
+          </button>
+          {% if cart_count > 0 %}
+            <span class="cart-badge">{{ cart_count }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Area -->
+    <main class="flex-1 overflow-y-auto p-6 lg:p-8">
+
+      <!-- Toast Container -->
+      <div id="toastContainer" class="fixed top-20 right-6 z-50 w-80 space-y-2"></div>
+
+      <!-- Django Messages Handler -->
+      {% if messages %}
+        <script>
+          (function() {
+            {% for message in messages %}
+              showToast("{{ message|escapejs }}", "{{ message.tags }}");
+            {% endfor %}
+          })();
+        </script>
+      {% endif %}
+
+      <!-- ================= MENU SECTION ================= -->
+      <div id="menu" class="section">
+        <div class="mb-8">
+          <h2 class="text-4xl font-display font-bold tracking-tight">Today's <span class="bg-gradient-to-r from-orange-600 to-rose-600 bg-clip-text text-transparent">Delicious Menu</span></h2>
+          <p class="text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-2">
+            <i class="fas fa-leaf text-orange-500"></i> Freshly prepared with love
+          </p>
+        </div>
+        
+        <!-- Category Filter Buttons -->
+        <div class="flex flex-wrap gap-2 mb-6 pb-2 overflow-x-auto">
+          <button onclick="filterCategory('all')" class="filter-btn active px-5 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-800 hover:bg-orange-100 dark:hover:bg-orange-900/50 transition-all">All</button>
+          <button onclick="filterCategory('Main Course')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-800 hover:bg-orange-100 transition-all">Main Course</button>
+          <button onclick="filterCategory('Rice')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-800 hover:bg-orange-100 transition-all">Rice</button>
+          <button onclick="filterCategory('Curry')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-800 hover:bg-orange-100 transition-all">Curry</button>
+          <button onclick="filterCategory('Snacks')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-800 hover:bg-orange-100 transition-all">Snacks</button>
+          <button onclick="filterCategory('Beverage')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-800 hover:bg-orange-100 transition-all">Beverage</button>
+          <button onclick="filterCategory('Dessert')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-800 hover:bg-orange-100 transition-all">Dessert</button>
+        </div>
+
+        <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {% for item in food_items %}
+          <div class="food-card glass-premium rounded-2xl overflow-hidden shadow-sm" data-category="{{ item.category }}">
+            <div class="h-40 bg-gradient-to-br from-orange-100 to-rose-100 dark:from-orange-900/30 dark:to-rose-900/30 flex items-center justify-center relative overflow-hidden">
+              {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.name }}" class="h-full w-full object-cover transition-transform duration-500 hover:scale-105">
+              {% else %}
+              <i class="fas fa-utensils text-5xl text-orange-400 opacity-60"></i>
+              {% endif %}
+              <div class="absolute top-2 right-2 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm px-2 py-1 rounded-full text-sm font-bold text-orange-600 shadow-sm">
+                ₹{{ item.price }}
+              </div>
+            </div>
+            <div class="p-5">
+              <div class="flex justify-between items-start">
+                <h3 class="font-bold text-lg">{{ item.name }}</h3>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">{{ item.category }}</span>
+                <span class="text-xs text-emerald-600 dark:text-emerald-400">
+                  <i class="fas fa-box"></i> {{ item.stock }} left
+                </span>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mt-2 line-clamp-2">{{ item.description|truncatechars:60 }}</p>
+              <div class="flex gap-2 mt-4">
+                <a href="{% url 'add_to_cart' item.id %}" class="flex-1 bg-gradient-to-r from-orange-500 to-rose-500 hover:shadow-glow-orange text-white py-2.5 rounded-xl text-sm font-semibold text-center transition-all duration-300">
+                  <i class="fas fa-cart-plus mr-1"></i> Add to Cart
+                </a>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-span-full text-center py-16 text-gray-400 glass-premium rounded-2xl">
+            <i class="fas fa-utensils text-5xl mb-3 opacity-50"></i>
+            <p>No food items available at the moment</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+<!-- ================= ORDER STATUS SECTION ================= -->
+<div id="order_status" class="section">
+  <div class="mb-8">
+    <h2 class="text-4xl font-display font-bold tracking-tight flex items-center gap-3">
+      <i class="fas fa-truck-fast text-orange-500"></i> Live Order Status
+    </h2>
+    <p class="text-gray-500 dark:text-gray-400 mt-1">Track your active orders in real-time</p>
+  </div>
+
+  <div class="space-y-6">
+
+    <!-- Active Orders -->
+    {% if active_orders %}
+      {% for order in active_orders %}
+      <div class="status-card glass-premium rounded-2xl p-6 shadow-sm">
+
+        <div class="flex flex-wrap md:flex-nowrap justify-between items-start gap-4 mb-4">
+          <div>
+            <div class="flex items-center gap-3 flex-wrap mb-2">
+              <span class="font-mono text-sm font-bold bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full">
+                <i class="fas fa-hashtag text-gray-400 text-xs"></i> ORD-{{ order.id }}
+              </span>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold 
+                {% if order.status == 'Pending' %}bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300
+                {% elif order.status == 'Preparing' %}bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300
+                {% else %}bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300{% endif %}">
+                {{ order.status }}
+              </span>
+            </div>
+
+            <div class="text-sm text-gray-600 dark:text-gray-300 mt-2">
+              {% for item in order.items.all %}
+              <div class="flex items-center gap-2">
+                <i class="fas fa-receipt text-xs text-orange-500"></i>
+                <span>{{ item.food.name }} <span class="font-semibold">x{{ item.quantity }}</span></span>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="font-bold text-lg mt-3 text-orange-600 dark:text-orange-400">
+              ₹{{ order.total_amount }}
+            </div>
+            <div class="text-xs text-gray-400 mt-1">
+              <i class="far fa-clock"></i> Placed: {{ order.created_at|date:"d M Y, h:i A" }}
+            </div>
+          </div>
+
+          {% if order.estimation_time %}
+          <div class="bg-amber-50 dark:bg-amber-950/30 rounded-xl px-4 py-2 text-center min-w-[120px]">
+            <p class="text-xs text-amber-600 dark:text-amber-400">Est. Ready In</p>
+            <p class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ order.estimation_time }} <span class="text-sm">min</span></p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Status Timeline -->
+        <div class="mt-6 pt-4 border-t border-gray-200/50 dark:border-gray-800/50">
+          <div class="flex justify-between items-center relative">
+            <div class="flex flex-col items-center text-center flex-1 status-step {% if order.status == 'Pending' %}active{% elif order.status in 'Preparing Completed' %}completed{% endif %}">
+              <div class="step-icon w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-white mb-2 transition-all">
+                <i class="fas fa-clock text-sm"></i>
+              </div>
+              <p class="text-xs font-medium">Order Placed</p>
+              <p class="text-[10px] text-gray-400">Pending</p>
+            </div>
+            <div class="flex-1 h-0.5 bg-gray-300 dark:bg-gray-700 mx-2"></div>
+            <div class="flex flex-col items-center text-center flex-1 status-step {% if order.status == 'Preparing' %}active{% elif order.status == 'Completed' %}completed{% endif %}">
+              <div class="step-icon w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-white mb-2 transition-all">
+                <i class="fas fa-utensils text-sm"></i>
+              </div>
+              <p class="text-xs font-medium">Preparing</p>
+              <p class="text-[10px] text-gray-400">In Kitchen</p>
+            </div>
+            <div class="flex-1 h-0.5 bg-gray-300 dark:bg-gray-700 mx-2"></div>
+            <div class="flex flex-col items-center text-center flex-1 status-step {% if order.status == 'Completed' %}completed active{% endif %}">
+              <div class="step-icon w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-white mb-2 transition-all">
+                <i class="fas fa-check text-sm"></i>
+              </div>
+              <p class="text-xs font-medium">Ready for Takeaway</p>
+              <p class="text-[10px] text-gray-400">Completed</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="text-center py-16 text-gray-400 glass-premium rounded-2xl">
+      <i class="fas fa-check-circle text-5xl mb-3 opacity-50 text-emerald-500"></i>
+      <p class="text-lg">No active orders</p>
+      <p class="text-sm mt-1">Your order status will appear here once you place an order</p>
+      <button onclick="showSection('menu')" class="mt-4 bg-gradient-to-r from-orange-500 to-rose-500 text-white px-6 py-2 rounded-xl text-sm font-medium hover:shadow-lg transition">
+        Browse Menu →
+      </button>
+    </div>
+    {% endif %}
+
+   <!-- Previous Orders - Horizontal Scroll -->
+{% if previous_orders %}
+<h3 class="text-2xl font-bold mt-10 mb-4">Previous Orders</h3>
+<div class="flex overflow-x-auto gap-4 py-4">
+  {% for order in previous_orders %}
+  <div class="status-card glass-premium rounded-2xl p-6 shadow-sm min-w-[280px] flex-shrink-0">
+
+    <div class="flex flex-col justify-between gap-3 mb-4">
+      <div>
+        <div class="flex items-center gap-3 flex-wrap mb-2">
+          <span class="font-mono text-sm font-bold bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full">
+            <i class="fas fa-hashtag text-gray-400 text-xs"></i> ORD-{{ order.id }}
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold 
+            {% if order.status == 'Completed' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300
+            {% else %}bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300{% endif %}">
+            {{ order.status }}
+          </span>
+        </div>
+
+        <div class="text-sm text-gray-600 dark:text-gray-300 mt-2">
+          {% for item in order.items.all %}
+          <div class="flex items-center gap-2">
+            <i class="fas fa-receipt text-xs text-orange-500"></i>
+            <span>{{ item.food.name }} <span class="font-semibold">x{{ item.quantity }}</span></span>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="font-bold text-lg mt-3 text-orange-600 dark:text-orange-400">
+          ₹{{ order.total_amount }}
+        </div>
+        <div class="text-xs text-gray-400 mt-1">
+          <i class="far fa-clock"></i> Placed: {{ order.created_at|date:"d M Y, h:i A" }}
+        </div>
+      </div>
+
+      <!-- Status Timeline (optional small version for previous orders) -->
+      <div class="mt-4 flex justify-between items-center relative">
+        <div class="flex flex-col items-center text-center flex-1 status-step {% if order.status == 'Completed' %}completed active{% else %}active{% endif %}">
+          <div class="step-icon w-8 h-8 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-white mb-1 transition-all">
+            {% if order.status == 'Completed' %}
+            <i class="fas fa-check text-xs"></i>
+            {% else %}
+            <i class="fas fa-clock text-xs"></i>
+            {% endif %}
+          </div>
+          <p class="text-[10px] font-medium">Status</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+  </div>
+</div>
+
+      <!-- ================= WALLET SECTION ================= -->
+      <div id="wallet" class="section">
+        <div class="mb-8">
+          <h2 class="text-4xl font-display font-bold tracking-tight">💰 My Wallet</h2>
+          <p class="text-gray-500 dark:text-gray-400 mt-1">Manage your balance and add money securely</p>
+        </div>
+        
+        <div class="bg-gradient-to-br from-orange-500 via-orange-600 to-rose-600 rounded-2xl p-8 text-white shadow-2xl mb-8">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-sm opacity-90 flex items-center gap-1"><i class="fas fa-wallet"></i> Available Balance</p>
+              <p class="text-5xl font-black mt-2">₹{{ wallet_balance|floatformat:2 }}</p>
+            </div>
+            <i class="fas fa-coins text-5xl opacity-30"></i>
+          </div>
+          <button onclick="showAddMoneyModal()" class="mt-6 bg-white/20 hover:bg-white/30 backdrop-blur-sm px-6 py-2.5 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2">
+            <i class="fas fa-plus-circle"></i> Add Money
+          </button>
+        </div>
+        
+        <div class="glass-premium rounded-2xl shadow-xl overflow-hidden">
+          <div class="p-5 border-b border-gray-200/50 dark:border-gray-800/50">
+            <h3 class="font-bold text-lg flex items-center gap-2"><i class="fas fa-history text-orange-500"></i> Transaction History</h3>
+          </div>
+          <div class="p-5 space-y-3 max-h-96 overflow-y-auto">
+            {% for txn in transactions %}
+            <div class="flex justify-between items-center p-4 bg-gray-50/80 dark:bg-gray-800/50 rounded-xl hover:shadow-sm transition">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full {% if txn.transaction_type == 'credit' %}bg-green-100 dark:bg-green-900/50{% else %}bg-red-100 dark:bg-red-900/50{% endif %} flex items-center justify-center">
+                  <i class="fas {% if txn.transaction_type == 'credit' %}fa-arrow-down text-green-600{% else %}fa-arrow-up text-red-600{% endif %}"></i>
+                </div>
+                <div>
+                  <span class="font-medium">{{ txn.payment_method }}</span>
+                  <div class="text-xs text-gray-500">{{ txn.created_at|date:"d M Y, h:i A" }}</div>
+                </div>
+              </div>
+              <div class="font-bold {% if txn.transaction_type == 'credit' %}text-green-600{% else %}text-red-600{% endif %} text-lg">
+                {% if txn.transaction_type == 'credit' %}+{% else %}-{% endif %} ₹{{ txn.amount }}
+              </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-12 text-gray-400">
+              <i class="fas fa-receipt text-4xl mb-3 opacity-50"></i>
+              <p>No transactions yet</p>
+              <p class="text-sm mt-1">Add money to get started</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ORDER HISTORY SECTION ================= -->
+      <div id="order_history" class="section">
+        <div class="mb-8">
+          <h2 class="text-4xl font-display font-bold tracking-tight flex items-center gap-3">
+            <i class="fas fa-receipt text-orange-500"></i> Your Order History
+          </h2>
+          <p class="text-gray-500 dark:text-gray-400 mt-1">Track all your past orders and their status</p>
+        </div>
+        
+        <div class="space-y-4">
+          {% for order in orders %}
+          <div class="order-card glass-premium rounded-xl p-5 shadow-sm">
+            <div class="flex flex-wrap md:flex-nowrap justify-between items-start gap-4">
+              <div class="flex-1">
+                <div class="flex items-center gap-3 flex-wrap mb-2">
+                  <span class="font-mono text-sm font-bold bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full">
+                    <i class="fas fa-hashtag text-gray-400 text-xs"></i> ORD-{{ order.id }}
+                  </span>
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold 
+                    {% if order.status == 'Completed' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300
+                    {% elif order.status == 'Preparing' %}bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300
+                    {% elif order.status == 'Rejected' %}bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300
+                    {% else %}bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300{% endif %}">
+                    {{ order.status }}
+                  </span>
+                </div>
+                
+                <div class="text-sm text-gray-600 dark:text-gray-300 mt-2 space-y-1">
+                  {% for item in order.items.all %}
+                  <div class="flex items-center gap-2">
+                    <i class="fas fa-receipt text-xs text-orange-500"></i>
+                    <span>{{ item.food.name }} <span class="font-semibold">x{{ item.quantity }}</span></span>
+                  </div>
+                  {% endfor %}
+                </div>
+                
+                <div class="flex flex-wrap gap-3 mt-3 text-sm">
+                  <div class="flex items-center gap-1 text-gray-500">
+                    <i class="far fa-calendar-alt"></i> {{ order.created_at|date:"d M Y, h:i A" }}
+                  </div>
+                  {% if order.estimation_time %}
+                  <div class="flex items-center gap-1 text-amber-600">
+                    <i class="fas fa-hourglass-half"></i> Est: {{ order.estimation_time }} min
+                  </div>
+                  {% endif %}
+                </div>
+                
+                <div class="font-bold text-lg mt-2 text-orange-600 dark:text-orange-400">
+                  ₹{{ order.total_amount }}
+                </div>
+              </div>
+              
+              <div class="flex flex-col items-end gap-2">
+                {% if order.status == 'Completed' and order.id not in feedback_given_ids %}
+                <button onclick="openFeedbackModal({{ order.id }})" class="bg-gradient-to-r from-orange-500 to-rose-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:shadow-lg transition">
+                  <i class="fas fa-star mr-1"></i> Rate Order
+                </button>
+                {% elif order.id in feedback_given_ids %}
+                <span class="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 px-3 py-1.5 rounded-full">
+                  <i class="fas fa-check-circle"></i> Feedback Submitted
+                </span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-16 text-gray-400 glass-premium rounded-2xl">
+            <i class="fas fa-shopping-bag text-5xl mb-3 opacity-50"></i>
+            <p class="text-lg">No orders yet</p>
+            <p class="text-sm mt-1">Browse the menu and place your first order!</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ================= CART MODAL ================= -->
+<div id="cartModal" class="fixed inset-0 bg-black/60 backdrop-blur-md hidden items-center justify-center z-[300] p-4">
+  <div class="glass-premium w-full max-w-lg rounded-2xl shadow-2xl max-h-[85vh] overflow-hidden modal-premium">
+    <div class="p-5 border-b border-gray-200/50 dark:border-gray-800/50 bg-gradient-to-r from-orange-50 to-white dark:from-gray-800 dark:to-gray-900">
+      <h3 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-shopping-cart text-orange-500"></i> Your Cart</h3>
+    </div>
+    <div class="p-5 space-y-3 overflow-y-auto max-h-96">
+      {% with cart=request.session.cart %}
+      {% if cart %}
+        {% for food_id, quantity in cart.items %}
+          {% for f in food_items %}
+            {% if f.id|stringformat:"i" == food_id %}
+            <div class="flex justify-between items-center p-3 bg-gray-50/80 dark:bg-gray-800/50 rounded-xl">
+              <div class="flex-1">
+                <span class="font-medium">{{ f.name }}</span>
+                <div class="text-sm text-gray-500">₹{{ f.price }} × {{ quantity }}</div>
+              </div>
+              <div class="font-bold text-orange-600">₹{% widthratio f.price 1 quantity %}</div>
+              <div class="flex gap-1 ml-3">
+                <a href="{% url 'update_cart' %}?food_id={{ food_id }}&action=decrease" class="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center hover:bg-red-200 transition">-</a>
+                <a href="{% url 'update_cart' %}?food_id={{ food_id }}&action=increase" class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center hover:bg-green-200 transition">+</a>
+                <a href="{% url 'update_cart' %}?food_id={{ food_id }}&action=remove" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center hover:bg-gray-200 transition"><i class="fas fa-trash-alt text-xs"></i></a>
+              </div>
+            </div>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      {% else %}
+        <div class="text-center py-12 text-gray-400">
+          <i class="fas fa-shopping-cart text-5xl mb-3 opacity-50"></i>
+          <p>Your cart is empty</p>
+          <p class="text-sm mt-1">Add items from the menu</p>
+        </div>
+      {% endif %}
+      {% endwith %}
+    </div>
+    <div class="p-5 border-t border-gray-200/50 dark:border-gray-800/50 bg-gray-50/50 dark:bg-gray-900/50">
+      <div class="flex justify-between font-bold text-lg mb-4">
+        <span>Total Amount:</span>
+        <span class="text-orange-600" id="cartTotal">₹0</span>
+      </div>
+      {% if request.session.cart %}
+      <form method="POST" action="{% url 'place_order' %}" class="space-y-3">
+        {% csrf_token %}
+        <div>
+          <label class="block text-sm font-medium mb-2">Payment Method</label>
+          <select name="payment_method" class="w-full border border-gray-300 dark:border-gray-700 rounded-xl p-3 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-orange-500">
+            <option value="cod">💵 Cash on Delivery</option>
+            <option value="wallet">💰 Wallet Balance</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition-all">
+          <i class="fas fa-check-circle"></i> Place Order
+        </button>
+      </form>
+      <a href="{% url 'clear_cart' %}" class="block w-full text-center mt-2 py-2 text-sm text-red-500 hover:text-red-600 transition">Clear Cart</a>
+      {% endif %}
+      <button onclick="closeCartModal()" class="w-full mt-2 py-2 text-sm text-gray-500 hover:text-gray-700 transition">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ADD MONEY MODAL ================= -->
+<div id="addMoneyModal" class="fixed inset-0 bg-black/60 backdrop-blur-md hidden items-center justify-center z-[300] p-4">
+  <div class="glass-premium w-full max-w-md rounded-2xl shadow-2xl modal-premium">
+    <div class="p-5 border-b border-gray-200/50 dark:border-gray-800/50 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-gray-900">
+      <h3 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-rupee-sign text-indigo-500"></i> Add Money to Wallet</h3>
+    </div>
+    <form method="POST" action="{% url 'add_money' %}" class="p-6 space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium mb-2">Amount (₹)</label>
+        <input type="number" name="amount" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-indigo-500" placeholder="Enter amount" min="10" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">Payment Method</label>
+        <select name="payment_method" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-indigo-500">
+          <option value="UPI">📱 UPI (Google Pay, PhonePe)</option>
+          <option value="Card">💳 Credit/Debit Card</option>
+          <option value="Bank Transfer">🏦 Bank Transfer</option>
+        </select>
+      </div>
+      <div class="flex gap-3 pt-3">
+        <button type="button" onclick="closeAddMoneyModal()" class="flex-1 py-3 border border-gray-300 dark:border-gray-700 rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition">Cancel</button>
+        <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl font-semibold py-3 hover:shadow-lg transition">Add Money</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= FEEDBACK MODAL ================= -->
+<div id="feedbackModal" class="fixed inset-0 bg-black/60 backdrop-blur-md hidden items-center justify-center z-[300] p-4">
+  <div class="glass-premium w-full max-w-md rounded-2xl shadow-2xl modal-premium">
+    <div class="p-5 border-b border-gray-200/50 dark:border-gray-800/50 bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-gray-800 dark:to-gray-900">
+      <h3 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-star text-yellow-500"></i> Rate Your Experience</h3>
+    </div>
+    <form method="POST" id="feedbackForm" class="p-6 space-y-5">
+      {% csrf_token %}
+      <input type="hidden" name="order_id" id="feedbackOrderId">
+      <div>
+        <label class="block text-sm font-medium mb-3">How was your order?</label>
+        <div class="flex gap-3 text-3xl" id="ratingStarsContainer">
+          <i class="far fa-star rating-star text-gray-400" data-rating="1"></i>
+          <i class="far fa-star rating-star text-gray-400" data-rating="2"></i>
+          <i class="far fa-star rating-star text-gray-400" data-rating="3"></i>
+          <i class="far fa-star rating-star text-gray-400" data-rating="4"></i>
+          <i class="far fa-star rating-star text-gray-400" data-rating="5"></i>
+        </div>
+        <input type="hidden" name="rating" id="selectedRating" value="0">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-2">Your Feedback</label>
+        <textarea name="comment" rows="3" class="w-full border border-gray-300 dark:border-gray-700 rounded-xl p-3 focus:ring-2 focus:ring-orange-500" placeholder="Share your experience..." required></textarea>
+      </div>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeFeedbackModal()" class="flex-1 py-3 border border-gray-300 dark:border-gray-700 rounded-xl font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition">Cancel</button>
+        <button type="submit" class="flex-1 bg-gradient-to-r from-orange-500 to-rose-500 text-white rounded-xl font-semibold py-3 hover:shadow-lg transition">Submit Feedback</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Toast notification system
+  function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    let iconClass = '', bgGradient = '';
+    
+    if (type === 'success') {
+      iconClass = 'fa-check-circle';
+      bgGradient = 'bg-gradient-to-r from-emerald-500 to-emerald-600';
+    } else if (type === 'error') {
+      iconClass = 'fa-exclamation-triangle';
+      bgGradient = 'bg-gradient-to-r from-rose-500 to-rose-600';
+    } else {
+      iconClass = 'fa-info-circle';
+      bgGradient = 'bg-gradient-to-r from-blue-500 to-indigo-500';
+    }
+    
+    toast.className = `toast-message ${bgGradient} rounded-xl shadow-2xl p-4 text-white cursor-pointer`;
+    toast.innerHTML = `
+      <div class="flex items-center gap-3">
+        <i class="fas ${iconClass} text-lg"></i>
+        <span class="text-sm font-medium flex-1">${message}</span>
+        <button onclick="this.parentElement.parentElement.remove()" class="text-white/70 hover:text-white"><i class="fas fa-times"></i></button>
+      </div>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => { if(toast.parentElement) toast.remove(); }, 3000);
+  }
+
+  // Section Navigation
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+    document.getElementById('nav-' + sectionId).classList.add('active');
+    const titles = { menu: 'Menu', order_status: 'Order Status', wallet: 'My Wallet', order_history: 'Order History' };
+    document.getElementById('pageTitle').innerHTML = titles[sectionId] || 'Menu';
+    localStorage.setItem('userActiveSection', sectionId);
+  }
+  
+  // Category Filter
+  function filterCategory(category) {
+    const items = document.querySelectorAll('#menuGrid .food-card');
+    const buttons = document.querySelectorAll('.filter-btn');
+    const clickedBtn = event.target;
+    
+    buttons.forEach(btn => {
+      btn.classList.remove('active');
+      btn.classList.add('bg-gray-200', 'dark:bg-gray-800');
+      btn.classList.remove('bg-gradient-to-r', 'from-orange-500', 'to-rose-500', 'text-white');
+    });
+    clickedBtn.classList.add('active');
+    clickedBtn.classList.remove('bg-gray-200', 'dark:bg-gray-800');
+    
+    items.forEach(item => {
+      if (category === 'all' || item.dataset.category === category) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+  
+  // Cart Modal
+  function showCartModal() {
+    document.getElementById('cartModal').classList.remove('hidden');
+    document.getElementById('cartModal').classList.add('flex');
+    updateCartTotal();
+  }
+  function closeCartModal() {
+    document.getElementById('cartModal').classList.add('hidden');
+    document.getElementById('cartModal').classList.remove('flex');
+  }
+  
+  // Add Money Modal
+  function showAddMoneyModal() {
+    document.getElementById('addMoneyModal').classList.remove('hidden');
+    document.getElementById('addMoneyModal').classList.add('flex');
+  }
+  function closeAddMoneyModal() {
+    document.getElementById('addMoneyModal').classList.add('hidden');
+    document.getElementById('addMoneyModal').classList.remove('flex');
+  }
+  
+  // Feedback Modal
+  let currentOrderId = null;
+  function openFeedbackModal(orderId) {
+    currentOrderId = orderId;
+    document.getElementById('feedbackOrderId').value = orderId;
+    document.getElementById('feedbackModal').classList.remove('hidden');
+    document.getElementById('feedbackModal').classList.add('flex');
+    document.getElementById('selectedRating').value = '0';
+    document.querySelectorAll('#ratingStarsContainer .rating-star').forEach(star => {
+      star.className = 'far fa-star rating-star text-gray-400';
+    });
+  }
+  function closeFeedbackModal() {
+    document.getElementById('feedbackModal').classList.add('hidden');
+    document.getElementById('feedbackModal').classList.remove('flex');
+  }
+  
+  // Rating Stars Interaction
+  document.addEventListener('DOMContentLoaded', function() {
+    const starsContainer = document.getElementById('ratingStarsContainer');
+    if (starsContainer) {
+      starsContainer.addEventListener('click', function(e) {
+        const star = e.target.closest('.rating-star');
+        if (star) {
+          const rating = parseInt(star.dataset.rating);
+          document.getElementById('selectedRating').value = rating;
+          document.querySelectorAll('#ratingStarsContainer .rating-star').forEach((s, idx) => {
+            if (idx < rating) {
+              s.className = 'fas fa-star rating-star text-yellow-400';
+            } else {
+              s.className = 'far fa-star rating-star text-gray-400';
+            }
+          });
+        }
+      });
+    }
+    
+    const feedbackForm = document.getElementById('feedbackForm');
+    if (feedbackForm) {
+      feedbackForm.addEventListener('submit', function(e) {
+        const rating = document.getElementById('selectedRating').value;
+        const comment = this.querySelector('textarea[name="comment"]').value.trim();
+        if (rating === '0') {
+          e.preventDefault();
+          showToast('Please select a rating', 'error');
+          return;
+        }
+        if (!comment) {
+          e.preventDefault();
+          showToast('Please provide feedback', 'error');
+          return;
+        }
+        const orderId = document.getElementById('feedbackOrderId').value;
+        this.action = `/submit-feedback/${orderId}/`;
+      });
+    }
+  });
+  
+  function updateCartTotal() {
+    let total = 0;
+    const cartItems = document.querySelectorAll('#cartModal .flex.justify-between.items-center');
+    cartItems.forEach(item => {
+      const priceElement = item.querySelector('.font-bold.text-orange-600');
+      if (priceElement) {
+        const priceText = priceElement.innerText;
+        const price = parseInt(priceText.replace('₹', ''));
+        total += price;
+      }
+    });
+    const totalSpan = document.getElementById('cartTotal');
+    if (totalSpan) totalSpan.innerText = `₹${total}`;
+  }
+  
+  window.onload = () => {
+    const saved = localStorage.getItem('userActiveSection');
+    if (saved && document.getElementById('nav-' + saved)) {
+      showSection(saved);
+    } else {
+      showSection('menu');
+    }
+    const date = new Date();
+    document.getElementById('liveDate').innerHTML = date.toLocaleDateString('en-US', { 
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+    });
+    updateCartTotal();
+  };
+</script>
+</body>
+</html>

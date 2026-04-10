@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>DineLink • Staff Command Center</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Outfit -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Outfit', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            accent: '#14b8a6'
+          },
+          boxShadow: {
+            'soft': '0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02)',
+            'card': '0 20px 35px -8px rgba(0,0,0,0.1), 0 5px 12px -4px rgba(0,0,0,0.05)',
+            'glow-green': '0 0 20px rgba(16, 185, 129, 0.3)',
+            'glow-amber': '0 0 20px rgba(245, 158, 11, 0.3)',
+          },
+          backdropBlur: {
+            xs: '2px',
+          },
+          borderRadius: {
+            '4xl': '2rem',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    
+    /* Premium Glassmorphism Base */
+    .glass-premium {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .dark .glass-premium {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    /* Navigation Styles */
+    .nav-link {
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      border-radius: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 3px;
+      background: linear-gradient(135deg, #10b981, #14b8a6);
+      border-radius: 0 4px 4px 0;
+      transform: scaleY(0);
+      transition: transform 0.2s ease;
+    }
+    
+    .nav-link:hover::before {
+      transform: scaleY(1);
+    }
+    
+    .nav-link:hover {
+      background-color: rgba(16, 185, 129, 0.08);
+      transform: translateX(4px);
+    }
+    
+    .nav-link.active {
+      background: linear-gradient(135deg, #10b981, #14b8a6);
+      color: white;
+      box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+    }
+    
+    .nav-link.active::before {
+      transform: scaleY(1);
+      background: white;
+    }
+    
+    /* Section Animations */
+    .section {
+      display: none;
+      animation: fadeSlideUp 0.5s ease-out forwards;
+    }
+    
+    .section.active {
+      display: block;
+    }
+    
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Stat Card Premium */
+    .stat-card {
+      transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      backdrop-filter: blur(12px);
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Order Card */
+    .order-card {
+      transition: all 0.3s ease;
+    }
+    
+    .order-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Table Row Hover */
+    .table-row-hover {
+      transition: all 0.2s ease;
+    }
+    
+    .table-row-hover:hover {
+      background: rgba(16, 185, 129, 0.04);
+    }
+    
+    .dark .table-row-hover:hover {
+      background: rgba(16, 185, 129, 0.08);
+    }
+    
+    /* Modal Premium */
+    .modal-premium {
+      animation: modalFloat 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+    }
+    
+    @keyframes modalFloat {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    
+    .dark ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    
+    /* Input Focus Effects */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      ring: 2px solid #10b981;
+      border-color: transparent;
+    }
+    
+    /* Toast Animations */
+    .toast-message {
+      animation: slideInRight 0.3s ease-out, fadeOut 0.4s ease-out 2.8s forwards;
+    }
+    
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+    
+    /* Status Badges */
+    .badge-pending {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+    
+    .badge-preparing {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+    
+    .badge-completed {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+    
+    .badge-rejected {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50/30 via-white to-teal-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/20 text-gray-800 dark:text-gray-100 antialiased overflow-hidden">
+
+<div class="flex h-screen">
+
+  <!-- ================= SIDEBAR (Staff Portal Premium) ================= -->
+  <aside class="w-80 glass-premium shadow-2xl flex flex-col z-20">
+    <div class="px-6 py-7 border-b border-gray-200/50 dark:border-gray-800/50">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25">
+          <span class="text-white text-2xl font-black tracking-tighter">DL</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-display font-bold tracking-tight bg-gradient-to-r from-emerald-700 to-teal-700 dark:from-emerald-400 dark:to-teal-400 bg-clip-text text-transparent">DineLink</h1>
+          <p class="text-[10px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">STAFF PORTAL</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto">
+      <button onclick="showSection('dashboard')" id="nav-dashboard" class="nav-link active w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold text-[15px] transition-all">
+        <i class="fas fa-chart-line w-5 text-lg"></i>
+        <span>Dashboard</span>
+      </button>
+      <button onclick="showSection('inventory')" id="nav-inventory" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold text-[15px] transition-all">
+        <i class="fas fa-boxes w-5 text-lg"></i>
+        <span>Inventory & Stock</span>
+      </button>
+      <button onclick="showSection('order_history')" id="nav-order_history" class="nav-link w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold text-[15px] transition-all">
+        <i class="fas fa-clock-rotate-left w-5 text-lg"></i>
+        <span>Order History</span>
+      </button>
+    </nav>
+
+    <div class="p-5 border-t border-gray-200/50 dark:border-gray-800/50 bg-white/30 dark:bg-black/20 backdrop-blur-sm">
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/60 dark:to-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-300 text-xl shadow-inner">
+          <i class="fas fa-user-cog"></i>
+        </div>
+        <div class="overflow-hidden">
+          <p class="font-bold text-sm truncate">{{ request.user.username|default:"Staff Member" }}</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ request.user.email|default:"staff@dinelink.com" }}</p>
+        </div>
+      </div>
+      <a href="{% url 'logout' %}" class="flex items-center justify-center gap-2 w-full py-3.5 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-900/50 rounded-2xl font-medium transition-all duration-200">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Secure Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="h-16 glass-premium border-b border-gray-200/40 dark:border-gray-800/40 px-6 flex items-center justify-between shadow-sm z-10">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+          <i class="fas fa-kitchen-set text-emerald-500 text-lg"></i>
+        </div>
+        <h1 id="pageTitle" class="text-2xl font-display font-bold tracking-tight bg-gradient-to-r from-gray-800 to-gray-600 dark:from-gray-100 dark:to-gray-400 bg-clip-text text-transparent">Staff Dashboard</h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 bg-white/50 dark:bg-gray-800/30 px-4 py-2 rounded-full backdrop-blur-sm">
+          <i class="far fa-calendar-alt text-emerald-500"></i>
+          <span id="liveDate" class="font-medium"></span>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-white/50 dark:bg-gray-800/50 flex items-center justify-center cursor-pointer hover:scale-105 transition shadow-sm">
+          <i class="fas fa-bell text-emerald-600 dark:text-emerald-400"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Area -->
+    <main class="flex-1 overflow-y-auto p-6 lg:p-8">
+
+      <!-- Toast Container -->
+      <div id="toastContainer" class="fixed top-20 right-6 z-50 w-80 space-y-2"></div>
+
+      <!-- ================= DASHBOARD SECTION ================= -->
+      <div id="dashboard" class="section active">
+
+        <!-- Welcome Section -->
+        <div class="mb-8">
+          <h2 class="text-4xl font-display font-bold tracking-tight">
+            Welcome, 
+            <span class="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+              Kitchen Team
+            </span>
+          </h2>
+          <p class="text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-2">
+            <i class="fas fa-fire text-emerald-500"></i> Real-time order management & inventory control
+          </p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+
+          <div class="stat-card glass-premium rounded-2xl p-6 shadow-lg border-l-4 border-blue-500">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-4xl font-black text-blue-600 dark:text-blue-400">{{ pending_count|default:0 }}</p>
+                <p class="text-sm text-gray-500 mt-1 font-medium">Pending Orders</p>
+              </div>
+              <i class="fas fa-hourglass-half text-3xl text-blue-400 opacity-70"></i>
+            </div>
+          </div>
+
+          <div class="stat-card glass-premium rounded-2xl p-6 shadow-lg border-l-4 border-amber-500">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-4xl font-black text-amber-600 dark:text-amber-400">{{ preparing_count|default:0 }}</p>
+                <p class="text-sm text-gray-500 mt-1 font-medium">In Preparation</p>
+              </div>
+              <i class="fas fa-utensils text-3xl text-amber-400 opacity-70"></i>
+            </div>
+          </div>
+
+          <div class="stat-card glass-premium rounded-2xl p-6 shadow-lg border-l-4 border-green-500">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-4xl font-black text-green-600 dark:text-green-400">{{ completed_count|default:0 }}</p>
+                <p class="text-sm text-gray-500 mt-1 font-medium">Completed Today</p>
+              </div>
+              <i class="fas fa-check-circle text-3xl text-green-400 opacity-70"></i>
+            </div>
+          </div>
+
+          <div class="stat-card glass-premium rounded-2xl p-6 shadow-lg border-l-4 border-red-500">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-4xl font-black text-red-600 dark:text-red-400">{{ rejected_count|default:0 }}</p>
+                <p class="text-sm text-gray-500 mt-1 font-medium">Rejected</p>
+              </div>
+              <i class="fas fa-times-circle text-3xl text-red-400 opacity-70"></i>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Live Orders Section -->
+        <div class="mb-6 flex justify-between items-center">
+          <h3 class="text-xl font-bold flex items-center gap-2">
+            <i class="fas fa-clipboard-list text-emerald-600"></i>
+            Live Order Requests
+            <span class="text-xs bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-1 rounded-full">{{ active_orders|length }}</span>
+          </h3>
+        </div>
+
+        <div class="space-y-4 max-h-[520px] overflow-y-auto pr-2">
+          {% for order in active_orders %}
+          <div class="order-card glass-premium rounded-xl border border-gray-200/50 dark:border-gray-800/50 p-5 shadow-sm">
+            <div class="flex flex-wrap md:flex-nowrap justify-between items-start gap-4">
+              
+              <!-- Order Info -->
+              <div class="flex-1">
+                <div class="flex items-center gap-3 flex-wrap mb-2">
+                  <span class="font-mono text-sm font-bold bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full">
+                    <i class="fas fa-hashtag text-gray-400 text-xs"></i> ORD-{{ order.id }}
+                  </span>
+                  <span class="text-xs px-2 py-1 rounded-full {% if order.status == 'Pending' %}badge-pending text-white{% elif order.status == 'Preparing' %}badge-preparing text-white{% else %}badge-completed text-white{% endif %}">
+                    {{ order.status }}
+                  </span>
+                </div>
+                
+                <h4 class="font-bold text-lg flex items-center gap-2">
+                  <i class="fas fa-user-circle text-gray-400"></i>
+                  {{ order.user.username }}
+                </h4>
+                
+                <div class="text-sm text-gray-600 dark:text-gray-300 mt-2 space-y-1">
+                  {% for item in order.items.all %}
+                  <div class="flex items-center gap-2">
+                    <i class="fas fa-receipt text-xs text-emerald-500"></i>
+                    <span>{{ item.food.name }} <span class="font-semibold">x{{ item.quantity }}</span></span>
+                  </div>
+                  {% endfor %}
+                </div>
+                
+                <div class="font-bold text-lg mt-3 text-emerald-600 dark:text-emerald-400">
+                  ₹{{ order.total_amount }}
+                </div>
+                <div class="text-xs text-gray-400 mt-1">
+                  <i class="far fa-clock"></i> {{ order.created_at|date:"d M Y, h:i A" }}
+                </div>
+              </div>
+              
+              <!-- Actions -->
+              <div class="flex flex-row md:flex-col gap-2">
+                {% if order.status == "Pending" %}
+                  <form method="POST" action="{% url 'accept_order' order.id %}" onsubmit="return showAcceptToast(event, this, 'Order #{{ order.id }} accepted!')">
+                    {% csrf_token %}
+                    <button class="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:shadow-glow-green text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all w-full md:w-auto">
+                      <i class="fas fa-check-circle mr-1"></i> Accept
+                    </button>
+                  </form>
+                  <form method="POST" action="{% url 'reject_order' order.id %}" onsubmit="return confirmReject(event, this, 'Order #{{ order.id }} rejected')">
+                    {% csrf_token %}
+                    <button class="bg-red-500 hover:bg-red-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                      <i class="fas fa-times-circle mr-1"></i> Reject
+                    </button>
+                  </form>
+                {% elif order.status == "Preparing" %}
+                  <form method="POST" action="{% url 'prepare_order' order.id %}" onsubmit="return showCompleteToast(event, this, 'Order #{{ order.id }} marked as prepared!')">
+                    {% csrf_token %}
+                    <button class="bg-gradient-to-r from-amber-500 to-amber-600 hover:shadow-glow-amber text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                      <i class="fas fa-utensil-spoon mr-1"></i> Mark Prepared
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-16 text-gray-400 glass-premium rounded-2xl">
+            <i class="fas fa-check-circle text-5xl mb-3 text-emerald-500 opacity-50"></i>
+            <p class="text-lg">No active orders</p>
+            <p class="text-sm mt-1">All caught up! Great job! 🎉</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- ================= INVENTORY SECTION ================= -->
+      <div id="inventory" class="section">
+        <div class="mb-7">
+          <h2 class="text-3xl font-display font-bold flex items-center gap-3">
+            <i class="fas fa-boxes text-emerald-500"></i> Food Inventory Management
+          </h2>
+          <p class="text-gray-500 mt-1">Track stock levels and replenish ingredients</p>
+        </div>
+
+        <div class="glass-premium rounded-2xl shadow-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800/80 dark:to-gray-800/50">
+                <tr>
+                  <th class="px-6 py-5 text-left text-xs font-semibold uppercase tracking-wider">Item Name</th>
+                  <th class="px-6 py-5 text-left">Category</th>
+                  <th class="px-6 py-5 text-left">Current Stock</th>
+                  <th class="px-6 py-5 text-left">Unit</th>
+                  <th class="px-6 py-5 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200/50 dark:divide-gray-800/50">
+                {% for item in food_items %}
+                <tr class="table-row-hover transition">
+                  <td class="px-6 py-5 font-semibold">{{ item.name }}</td>
+                  <td class="px-6 py-5"><span class="bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full text-xs">{{ item.category }}</span></td>
+                  <td class="px-6 py-5">
+                    <span class="inline-flex items-center gap-2">
+                      <span class="font-bold text-lg {% if item.stock < 10 %}text-red-500{% elif item.stock < 30 %}text-amber-500{% else %}text-emerald-600{% endif %}">{{ item.stock }}</span>
+                      {% if item.stock < 10 %}
+                        <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Low Stock</span>
+                      {% endif %}
+                    </span>
+                  </td>
+                  <td class="px-6 py-5">units</td>
+                  <td class="px-6 py-5 text-center">
+                    <form method="POST" action="{% url 'update_stock' item.id %}" class="flex items-center justify-center gap-2" onsubmit="return showStockToast(event, this, '{{ item.name }} stock updated!')">
+                      {% csrf_token %}
+                      <input type="number" name="quantity" placeholder="+ add" class="w-24 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                      <button type="submit" class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:shadow-lg transition">
+                        <i class="fas fa-plus-circle"></i> Add
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-16 text-gray-400"><i class="fas fa-box-open text-4xl mb-3 block"></i>No food items available</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ORDER HISTORY SECTION ================= -->
+      <div id="order_history" class="section">
+        <div class="mb-7">
+          <h2 class="text-3xl font-display font-bold flex items-center gap-3">
+            <i class="fas fa-clock-rotate-left text-emerald-500"></i> Order History
+          </h2>
+          <p class="text-gray-500 mt-1">Completed and rejected orders archive</p>
+        </div>
+
+        <div class="glass-premium rounded-2xl shadow-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-gray-800/80 dark:to-gray-800/50">
+                <tr>
+                  <th class="px-6 py-5 text-left text-xs font-semibold">Order ID</th>
+                  <th class="px-6 py-5 text-left">Customer</th>
+                  <th class="px-6 py-5 text-left">Items</th>
+                  <th class="px-6 py-5 text-left">Total</th>
+                  <th class="px-6 py-5 text-left">Status</th>
+                  <th class="px-6 py-5 text-left">Date</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200/50 dark:divide-gray-800/50">
+                {% for order in history_orders %}
+                <tr class="table-row-hover">
+                  <td class="px-6 py-5 font-mono text-sm">#{{ order.id }}</td>
+                  <td class="px-6 py-5 font-medium">{{ order.user.username }}</td>
+                  <td class="px-6 py-5 text-sm">
+                    {% for item in order.items.all %}
+                      {{ item.food.name }} ({{ item.quantity }}){% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                  </td>
+                  <td class="px-6 py-5 font-semibold">₹{{ order.total_amount }}</td>
+                  <td class="px-6 py-5">
+                    <span class="px-3 py-1.5 rounded-full text-xs font-medium {% if order.status == 'Completed' %}bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300{% else %}bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300{% endif %}">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-5 text-sm text-gray-500">{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-16 text-gray-400"><i class="fas fa-history text-4xl mb-3 block"></i>No order history available</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  // Toast notification system
+  function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    let iconClass = '', bgGradient = '';
+    
+    if (type === 'success') {
+      iconClass = 'fa-check-circle';
+      bgGradient = 'bg-gradient-to-r from-emerald-500 to-emerald-600';
+    } else if (type === 'error') {
+      iconClass = 'fa-exclamation-triangle';
+      bgGradient = 'bg-gradient-to-r from-rose-500 to-rose-600';
+    } else {
+      iconClass = 'fa-info-circle';
+      bgGradient = 'bg-gradient-to-r from-blue-500 to-indigo-500';
+    }
+    
+    toast.className = `toast-message ${bgGradient} rounded-xl shadow-2xl p-4 text-white cursor-pointer`;
+    toast.innerHTML = `
+      <div class="flex items-center gap-3">
+        <i class="fas ${iconClass} text-lg"></i>
+        <span class="text-sm font-medium flex-1">${message}</span>
+        <button onclick="this.parentElement.parentElement.remove()" class="text-white/70 hover:text-white"><i class="fas fa-times"></i></button>
+      </div>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => { if(toast.parentElement) toast.remove(); }, 3000);
+  }
+
+  function showAcceptToast(event, form, message) {
+    event.preventDefault();
+    showToast(message, 'success');
+    setTimeout(() => { form.submit(); }, 500);
+    return false;
+  }
+
+  function confirmReject(event, form, message) {
+    event.preventDefault();
+    if(confirm('Are you sure you want to reject this order?')) {
+      showToast(message, 'error');
+      setTimeout(() => { form.submit(); }, 500);
+    }
+    return false;
+  }
+
+  function showCompleteToast(event, form, message) {
+    event.preventDefault();
+    showToast(message, 'success');
+    setTimeout(() => { form.submit(); }, 500);
+    return false;
+  }
+
+  function showStockToast(event, form, message) {
+    event.preventDefault();
+    const qty = form.querySelector('input[name="quantity"]').value;
+    if(!qty || qty <= 0) {
+      showToast('Please enter a valid quantity', 'error');
+      return false;
+    }
+    showToast(message, 'success');
+    setTimeout(() => { form.submit(); }, 500);
+    return false;
+  }
+
+  // Django Messages Handler
+  {% if messages %}
+    {% for message in messages %}
+      showToast("{{ message|escapejs }}", "{{ message.tags }}");
+    {% endfor %}
+  {% endif %}
+
+  // Section Navigation
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+    document.getElementById('nav-' + sectionId).classList.add('active');
+    const titles = { dashboard: 'Staff Dashboard', inventory: 'Inventory & Stock', order_history: 'Order History' };
+    document.getElementById('pageTitle').innerHTML = titles[sectionId] || 'Dashboard';
+    localStorage.setItem('staffActiveSection', sectionId);
+  }
+
+  // Live Date
+  window.onload = () => {
+    const saved = localStorage.getItem('staffActiveSection');
+    if(saved && document.getElementById('nav-'+saved)) showSection(saved); 
+    else showSection('dashboard');
+    
+    const date = new Date();
+    document.getElementById('liveDate').innerText = date.toLocaleDateString('en-US', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+</script>
+</body>
+</html>
